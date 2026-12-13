@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 const translations = {
   en: {
@@ -98,6 +99,12 @@ export default function Portfolio() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const [token, setToken] = useState("");
+  const [hp, setHp] = useState(""); // honeypot
+  const [error, setError] = useState(false);
+  const mountedAt = useRef(0);
+  const turnstileRef = useRef<TurnstileInstance>(null);
+
   const t = translations[lang];
 
   // Blog posts are not published yet. Set to true once at least one post is live.
@@ -105,6 +112,10 @@ export default function Portfolio() {
   const navItems = t.nav
     .map((label, i) => ({ label, href: t.navHrefs[i] }))
     .filter((item) => SHOW_BLOG || item.href !== "blog");
+
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -116,22 +127,34 @@ export default function Portfolio() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!token) return;
     setSending(true);
+    setError(false);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          hp,
+          token,
+          elapsed: Date.now() - mountedAt.current,
+        }),
       });
       if (res.ok) {
         setSent(true);
         setFormData({ name: "", email: "", message: "" });
         setTimeout(() => setSent(false), 4000);
+      } else {
+        setError(true);
       }
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      console.error(err);
+      setError(true);
     } finally {
       setSending(false);
+      setToken("");
+      turnstileRef.current?.reset(); // tokens work only once
     }
   };
 
@@ -1672,119 +1695,119 @@ export default function Portfolio() {
 
       {/* BLOG (hidden until posts exist, see SHOW_BLOG) */}
       {SHOW_BLOG && (
-      <section id="blog" style={{ padding: "80px 20px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#E8FF5A",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 16,
-            }}
-          >
-            <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-            {t.writing}
-          </div>
-          <h2
-            className="section-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(32px, 6vw, 52px)",
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              marginBottom: 48,
-            }}
-          >
-            {t.blog}
-          </h2>
-          <div
-            className="blog-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: 2,
-            }}
-          >
-            {blogs.map((b) => (
-              <div
-                key={b.title.en}
-                className="blog-card"
-                style={{
-                  background: "#141412",
-                  border: "1px solid #1C1C19",
-                  borderRadius: 12,
-                  padding: "24px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 12,
-                }}
-              >
+        <section id="blog" style={{ padding: "80px 20px" }}>
+          <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                fontFamily: "'DM Mono', monospace",
+                fontSize: 11,
+                color: "#E8FF5A",
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                marginBottom: 16,
+              }}
+            >
+              <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
+              {t.writing}
+            </div>
+            <h2
+              className="section-title"
+              style={{
+                fontFamily: "'Syne', sans-serif",
+                fontSize: "clamp(32px, 6vw, 52px)",
+                fontWeight: 800,
+                letterSpacing: "-0.04em",
+                marginBottom: 48,
+              }}
+            >
+              {t.blog}
+            </h2>
+            <div
+              className="blog-grid"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: 2,
+              }}
+            >
+              {blogs.map((b) => (
                 <div
+                  key={b.title.en}
+                  className="blog-card"
                   style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 10,
-                    color: "#E8FF5A",
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase" as const,
-                  }}
-                >
-                  {b.tag[lang]}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'Syne', sans-serif",
-                    fontSize: "clamp(16px, 4vw, 18px)",
-                    fontWeight: 700,
-                    color: "#F0EFE8",
-                    lineHeight: 1.3,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  {b.title[lang]}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "clamp(12px, 3.5vw, 13px)",
-                    color: "#9B9A92",
-                    lineHeight: 1.6,
-                    fontWeight: 300,
-                    flex: 1,
-                  }}
-                >
-                  {b.excerpt[lang]}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 11,
-                    color: "#5A5A54",
+                    background: "#141412",
+                    border: "1px solid #1C1C19",
+                    borderRadius: 12,
+                    padding: "24px",
                     display: "flex",
-                    alignItems: "center",
-                    gap: 8,
+                    flexDirection: "column",
+                    gap: 12,
                   }}
                 >
-                  <span
+                  <div
                     style={{
-                      background: "#1C1C19",
-                      border: "1px solid #2A2A26",
-                      padding: "2px 8px",
-                      borderRadius: 4,
+                      fontFamily: "'DM Mono', monospace",
+                      fontSize: 10,
+                      color: "#E8FF5A",
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase" as const,
                     }}
                   >
-                    {t.comingSoon}
-                  </span>
+                    {b.tag[lang]}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'Syne', sans-serif",
+                      fontSize: "clamp(16px, 4vw, 18px)",
+                      fontWeight: 700,
+                      color: "#F0EFE8",
+                      lineHeight: 1.3,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
+                    {b.title[lang]}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'DM Sans', sans-serif",
+                      fontSize: "clamp(12px, 3.5vw, 13px)",
+                      color: "#9B9A92",
+                      lineHeight: 1.6,
+                      fontWeight: 300,
+                      flex: 1,
+                    }}
+                  >
+                    {b.excerpt[lang]}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'DM Mono', monospace",
+                      fontSize: 11,
+                      color: "#5A5A54",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <span
+                      style={{
+                        background: "#1C1C19",
+                        border: "1px solid #2A2A26",
+                        padding: "2px 8px",
+                        borderRadius: 4,
+                      }}
+                    >
+                      {t.comingSoon}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* CONTACT */}
@@ -1872,7 +1895,11 @@ export default function Portfolio() {
                     key={link.label}
                     href={link.href}
                     target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    rel={
+                      link.href.startsWith("http")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
                     className="contact-link"
                     style={{
                       display: "flex",
@@ -2024,6 +2051,46 @@ export default function Portfolio() {
                     }}
                   />
                 </div>
+                {/* Honeypot: invisible to humans */}
+                <input
+                  type="text"
+                  name="hp_field"
+                  value={hp}
+                  onChange={(e) => setHp(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    width: 0,
+                    height: 0,
+                    opacity: 0,
+                    overflow: "hidden",
+                    pointerEvents: "none",
+                  }}
+                />
+
+                <Turnstile
+                  ref={turnstileRef}
+                  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                  onSuccess={setToken}
+                  onExpire={() => setToken("")}
+                  options={{ theme: "dark" }}
+                />
+
+                {error && (
+                  <div
+                    style={{
+                      color: "#F87171",
+                      fontSize: 12,
+                      fontFamily: "'DM Sans', sans-serif",
+                    }}
+                  >
+                    {lang === "en"
+                      ? "Could not send. Please try again."
+                      : "Senden fehlgeschlagen. Bitte erneut versuchen."}
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={sending}
