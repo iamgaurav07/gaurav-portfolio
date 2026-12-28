@@ -161,6 +161,27 @@ export default function Portfolio() {
   const projects = [
     {
       number: "01",
+      title: "ScaleSim",
+      desc: {
+        en: "System design simulator for developers. Draw an architecture on a drag-and-drop canvas with 25 components, or describe it in plain English, then run traffic through it to find the bottleneck, apply a suggested fix and compare load, response time and monthly cost before and after. A tested TypeScript engine does the calculations and shows the maths for every block, while Claude AI turns descriptions into diagrams and suggests cost savings. Includes shareable links, a rate-limited NestJS API and GitHub Actions CI.",
+        de: "Simulator für Systemarchitekturen. Architekturen per Drag-and-drop mit 25 Komponenten zeichnen oder in Alltagssprache beschreiben, Last simulieren, Engpässe finden, Lösungsvorschläge anwenden und Auslastung, Antwortzeit und monatliche Kosten vorher und nachher vergleichen. Eine getestete TypeScript-Engine übernimmt die Berechnungen und zeigt den Rechenweg für jeden Baustein, Claude AI erstellt Diagramme aus Beschreibungen und schlägt Einsparungen vor. Mit teilbaren Links, NestJS-API mit Rate Limiting und CI über GitHub Actions.",
+      },
+      tags: [
+        "Next.js 16",
+        "TypeScript",
+        "NestJS",
+        "React Flow",
+        "Claude AI",
+        "Vitest",
+        "pnpm Monorepo",
+        "GitHub Actions",
+        "Railway",
+      ],
+      live: "https://scalesim.iamgaurav.de",
+      github: "https://github.com/iamgaurav07/scalesim",
+    },
+    {
+      number: "02",
       title: "FundFlow",
       desc: {
         en: "Full-stack fund management platform for General Partners and Limited Partners. Features DocuSign-style document signing with drag-and-drop PDF field placement and audit certificates, complete cap table management with dilution modeling and waterfall analysis, capital call automation with pro-rata LP allocation, Claude AI assistant that answers questions about your real portfolio data via SSE streaming, real-time notifications via Socket.io WebSocket gateway, XLS report generation, Python FastAPI ML service with Prophet forecasting and anomaly detection, and separate GP/LP portals with role-based access.",
@@ -184,7 +205,7 @@ export default function Portfolio() {
       github: "https://github.com/iamgaurav07/fundflow",
     },
     {
-      number: "02",
+      number: "03",
       title: "LeadLoop",
       desc: {
         en: "Production-grade multi-tenant WhatsApp & Email CRM. Features real-time messaging via WebSockets, AI-powered reply suggestions (Groq Llama 3.3 70B), AES-256-GCM encryption for messages and contacts, sales pipeline with AI auto-detection, multi-agent team inbox with conversation assignment, push notifications via Web Push API (VAPID), broadcast messaging, Stripe billing with plan gating, and PWA support. Built for small businesses to manage customer conversations at scale.",
@@ -208,7 +229,7 @@ export default function Portfolio() {
       github: "https://github.com/iamgaurav07/leadloop",
     },
     {
-      number: "03",
+      number: "04",
       title: "CodeLens",
       desc: {
         en: "Production-grade multi-tenant AI code review SaaS. Connects to GitHub via a GitHub App, reviews every PR within 30 seconds using GPT-4o, posts structured feedback with severity scores, and streams results to a real-time dashboard via SSE.",
@@ -228,7 +249,7 @@ export default function Portfolio() {
       github: "https://github.com/iamgaurav07/codelens",
     },
     {
-      number: "04",
+      number: "05",
       title: "DermTrack",
       desc: {
         en: "Secure medical photo tracking platform for dermatology patients and doctors. Features private daily photo uploads (up to 10 per day) with calendar history, real-time doctor-patient chat via WebSockets with image sharing, symptom tracking with interactive charts, before/after photo comparison slider, AI-powered health score, diagnosis tagging per photo, PDF report export, email sharing via Resend, and role-based access with JWT auth. Includes a doctor-patient consent system for access control.",
@@ -254,7 +275,7 @@ export default function Portfolio() {
       github: "https://github.com/iamgaurav07/dermtrack-frontend",
     },
     {
-      number: "05",
+      number: "06",
       title: "AgentFlow",
       desc: {
         en: "Full-stack AI agent SaaS platform. Users create custom agents with system prompts, tools, and private knowledge bases. RAG pipeline using pgvector for semantic search over uploaded documents. Agents stream responses token-by-token via SSE.",
@@ -274,7 +295,7 @@ export default function Portfolio() {
       github: "https://github.com/iamgaurav07/agent-platform",
     },
     {
-      number: "06",
+      number: "07",
       title: "PulseVC",
       desc: {
         en: "ML-powered VC portfolio analysis platform. Investors upload CSV data and receive 6-month forecasting via Prophet, anomaly detection via Isolation Forest, KMeans clustering, and natural language Q&A over their portfolio companies.",
