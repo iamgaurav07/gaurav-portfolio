@@ -1,6 +1,13 @@
 "use client";
+import { Schibsted_Grotesk } from "next/font/google";
 import { useState, useEffect, useRef } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import './globals.css';
+
+const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-schibsted",
+});
 
 const translations = {
   en: {
@@ -15,30 +22,24 @@ const translations = {
     yearsExp: "Years experience",
     liveProducts: "Live products",
     workPermit: "Eligible with a job offer",
-    selectedWork: "Selected Work",
     projects: "Projects",
-    whatIWorkWith: "What I work with",
     skills: "Skills",
-    whereWorked: "Where I've worked",
     experience: "Experience",
     education: "Education",
-    writing: "Writing",
     blog: "Blog",
     letsWork: "Let's work together",
-    contact: "Contact",
     contactDesc:
       "I'm actively looking for full-time opportunities. Based in Germany and available immediately, eligible for the EU Blue Card with a job offer. Open to senior full stack, AI engineering, or lead roles.",
     name: "Name",
     email: "Email",
     message: "Message",
     messagePlaceholder: "Tell me about the role...",
-    send: "Send message →",
+    send: "Send message",
     sending: "Sending...",
     sent: "Message sent!",
     liveDemo: "Live Demo",
     downloadCV: "Download CV",
     comingSoon: "Coming soon",
-    live: "Live",
     nav: ["Projects", "Skills", "Experience", "Blog", "Contact"],
     navHrefs: ["projects", "skills", "experience", "blog", "contact"],
     profile:
@@ -56,36 +57,273 @@ const translations = {
     yearsExp: "Jahre Erfahrung",
     liveProducts: "Live-Produkte",
     workPermit: "Mit Jobangebot beantragbar",
-    selectedWork: "Ausgewählte Arbeiten",
     projects: "Projekte",
-    whatIWorkWith: "Womit ich arbeite",
     skills: "Kenntnisse",
-    whereWorked: "Wo ich gearbeitet habe",
     experience: "Berufserfahrung",
     education: "Ausbildung",
-    writing: "Schreiben",
     blog: "Blog",
     letsWork: "Lass uns zusammenarbeiten",
-    contact: "Kontakt",
     contactDesc:
       "Ich suche aktiv nach Vollzeitstellen. In Deutschland ansässig und sofort verfügbar, EU Blue Card mit Jobangebot möglich. Offen für Senior Full Stack, KI-Engineering oder Lead-Rollen.",
     name: "Name",
     email: "E-Mail",
     message: "Nachricht",
     messagePlaceholder: "Erzähl mir von der Stelle...",
-    send: "Nachricht senden →",
+    send: "Nachricht senden",
     sending: "Wird gesendet...",
     sent: "Nachricht gesendet!",
     liveDemo: "Live Demo",
     downloadCV: "Lebenslauf herunterladen",
     comingSoon: "Demnächst",
-    live: "Live",
     nav: ["Projekte", "Kenntnisse", "Erfahrung", "Blog", "Kontakt"],
     navHrefs: ["projects", "skills", "experience", "blog", "contact"],
     profile:
       "Full-Stack-Entwickler mit 6+ Jahren Erfahrung in der Entwicklung skalierbarer SaaS-, Fintech- und KI-Plattformen, vor allem mit TypeScript, React, Node.js und Python. Seit 2025 habe ich sechs Live-Produkte eigenständig entworfen, gebaut und bereitgestellt, darunter ein WhatsApp-CRM mit AES-256-GCM-Verschlüsselung und Echtzeit-Messaging, eine KI-Code-Review-App für GitHub, einen RAG-basierten Agent-Builder und ein ML-Portfolio-Analysetool. In Deutschland ansässig, sofort verfügbar, EU Blue Card mit Jobangebot möglich.",
   },
 };
+
+type Lang = "en" | "de";
+type DiagramNode = {
+  name: string;
+  nameDe?: string;
+  note: Record<Lang, string>;
+};
+
+// Diagram in the hero: what connects to what in five of the projects.
+// inputs -> core -> services
+const architectures: {
+  title: string;
+  inputs: DiagramNode[];
+  core: DiagramNode;
+  services: DiagramNode[];
+}[] = [
+  {
+    title: "ScaleSim",
+    inputs: [
+      {
+        name: "React Flow",
+        note: { en: "Drag-and-drop canvas", de: "Drag-and-drop-Canvas" },
+      },
+      {
+        name: "Claude AI",
+        note: { en: "Text to diagram", de: "Text zu Diagramm" },
+      },
+    ],
+    core: {
+      name: "Simulation engine",
+      nameDe: "Simulations-Engine",
+      note: { en: "Tested TypeScript", de: "Getestetes TypeScript" },
+    },
+    services: [
+      {
+        name: "Bottleneck",
+        nameDe: "Engpass",
+        note: { en: "With a fix", de: "Mit Lösung" },
+      },
+      {
+        name: "Latency",
+        nameDe: "Latenz",
+        note: { en: "Before, after", de: "Vorher, nachher" },
+      },
+      {
+        name: "Cost",
+        nameDe: "Kosten",
+        note: { en: "Per month", de: "Pro Monat" },
+      },
+    ],
+  },
+  {
+    title: "LeadLoop",
+    inputs: [
+      {
+        name: "WhatsApp API",
+        note: { en: "Customer messages", de: "Kundennachrichten" },
+      },
+      {
+        name: "Next.js",
+        note: { en: "Live team inbox", de: "Live-Posteingang" },
+      },
+    ],
+    core: {
+      name: "NestJS API",
+      note: { en: "Real time over WebSockets", de: "Echtzeit über WebSockets" },
+    },
+    services: [
+      {
+        name: "PostgreSQL",
+        note: { en: "Encrypted data", de: "Verschlüsselt" },
+      },
+      { name: "Groq", note: { en: "Reply ideas", de: "Antwortideen" } },
+      { name: "Stripe", note: { en: "Billing", de: "Abrechnung" } },
+    ],
+  },
+  {
+    title: "CodeLens",
+    inputs: [
+      {
+        name: "GitHub App",
+        note: { en: "Pull requests", de: "Pull Requests" },
+      },
+      {
+        name: "Dashboard",
+        note: { en: "Live updates over SSE", de: "Live-Updates über SSE" },
+      },
+    ],
+    core: {
+      name: "Next.js",
+      note: { en: "Verified webhooks", de: "Geprüfte Webhooks" },
+    },
+    services: [
+      {
+        name: "OpenAI GPT-4o",
+        note: { en: "Structured review", de: "Strukturiertes Review" },
+      },
+      {
+        name: "PostgreSQL",
+        note: { en: "Through Drizzle ORM", de: "Über Drizzle ORM" },
+      },
+    ],
+  },
+  {
+    title: "AgentFlow",
+    inputs: [
+      {
+        name: "PDF, CSV, text",
+        note: { en: "Your documents", de: "Eigene Dokumente" },
+      },
+      {
+        name: "Next.js",
+        note: { en: "Streamed answers", de: "Gestreamte Antworten" },
+      },
+    ],
+    core: {
+      name: "tRPC API",
+      note: { en: "Type-safe with Zod", de: "Typsicher mit Zod" },
+    },
+    services: [
+      {
+        name: "pgvector",
+        note: { en: "Semantic search", de: "Semantische Suche" },
+      },
+      {
+        name: "OpenAI",
+        note: { en: "Agent responses", de: "Agent-Antworten" },
+      },
+    ],
+  },
+  {
+    title: "FundFlow",
+    inputs: [
+      {
+        name: "GP Portal",
+        note: { en: "General Partners", de: "General Partner" },
+      },
+      {
+        name: "LP Portal",
+        note: { en: "Limited Partners", de: "Limited Partner" },
+      },
+    ],
+    core: {
+      name: "NestJS API",
+      note: { en: "Role-based access", de: "Rollenbasierter Zugriff" },
+    },
+    services: [
+      { name: "PostgreSQL", note: { en: "Fund data", de: "Fondsdaten" } },
+      { name: "Claude AI", note: { en: "Portfolio Q&A", de: "Portfolio-Q&A" } },
+      { name: "FastAPI", note: { en: "Forecasts", de: "Prognosen" } },
+    ],
+  },
+];
+
+function Wires({ count, out = false }: { count: number; out?: boolean }) {
+  // Lines meet the centre of each box in the row above or below
+  const paths = Array.from({ length: count }, (_, i) => {
+    const x = ((i + 0.5) / count) * 100;
+    return out ? `M50 0V23H${x}V46` : `M${x} 0V23H50V46`;
+  });
+  return (
+    <svg
+      className={`wires ${out ? "wires-out" : ""}`}
+      viewBox="0 0 100 46"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+      {paths.map((d) => (
+        <path key={`${d}-pulse`} d={d} className="pulse" />
+      ))}
+    </svg>
+  );
+}
+
+function DiagramBox({ node, lang }: { node: DiagramNode; lang: Lang }) {
+  return (
+    <div className="node">
+      <strong>{(lang === "de" && node.nameDe) || node.name}</strong>
+      <span>{node.note[lang]}</span>
+    </div>
+  );
+}
+
+function ArchitectureDiagram({ lang }: { lang: Lang }) {
+  const [active, setActive] = useState(0);
+  const a = architectures[active];
+  return (
+    <div className="arch">
+      <p className="arch-title">
+        {lang === "de"
+          ? "So sind meine Projekte gebaut"
+          : "How my projects are built"}
+      </p>
+      <div className="arch-tabs">
+        {architectures.map((item, i) => (
+          <button
+            key={item.title}
+            type="button"
+            aria-pressed={i === active}
+            onClick={() => setActive(i)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <div key={a.title}>
+        <div className="arch-row">
+          {a.inputs.map((n) => (
+            <DiagramBox key={n.name} node={n} lang={lang} />
+          ))}
+        </div>
+        <Wires count={a.inputs.length} />
+        <div className="node node-core">
+          <strong>{(lang === "de" && a.core.nameDe) || a.core.name}</strong>
+          <span>{a.core.note[lang]}</span>
+        </div>
+        <Wires count={a.services.length} out />
+        <div className="arch-row">
+          {a.services.map((n) => (
+            <DiagramBox key={n.name} node={n} lang={lang} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+    </svg>
+  );
+}
 
 export default function Portfolio() {
   const [lang, setLang] = useState<"en" | "de">("en");
@@ -123,11 +361,19 @@ export default function Portfolio() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Tells browsers and screen readers which language is shown
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const handleNavClick = () => setMobileMenuOpen(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) return;
+    if (!token) {
+      setError(true);
+      return;
+    }
     setSending(true);
     setError(false);
     try {
@@ -620,1617 +866,448 @@ export default function Portfolio() {
     }
   };
 
-  return (
-    <div
-      style={{
-        fontFamily: "'Syne', system-ui, sans-serif",
-        background: "#0D0D0B",
-        color: "#F0EFE8",
-        minHeight: "100vh",
-        overflowX: "hidden",
-      }}
-    >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        ::-webkit-scrollbar { width: 3px; }
-        ::-webkit-scrollbar-track { background: #0D0D0B; }
-        ::-webkit-scrollbar-thumb { background: #2A2A26; border-radius: 2px; }
-        a { text-decoration: none; color: inherit; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulseGreen { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .fade1 { animation: fadeUp 0.6s ease 0.1s both; }
-        .fade2 { animation: fadeUp 0.6s ease 0.2s both; }
-        .fade3 { animation: fadeUp 0.6s ease 0.3s both; }
-        .fade4 { animation: fadeUp 0.6s ease 0.4s both; }
-        .fade5 { animation: fadeUp 0.6s ease 0.5s both; }
-        .project-card { transition: all 0.2s; }
-        .project-card:hover { transform: translateY(-2px); border-color: #3A3A36 !important; }
-        .blog-card { transition: all 0.2s; }
-        .blog-card:hover { transform: translateY(-2px); border-color: #3A3A36 !important; }
-        .contact-link { transition: all 0.2s; }
-        .contact-link:hover { transform: translateX(4px); border-color: #3A3A36 !important; color: #F0EFE8 !important; }
-        .skill-item { transition: all 0.15s; cursor: default; }
-        .skill-item:hover { color: #F0EFE8 !important; border-color: #3A3A36 !important; }
-        .nav-link-item { transition: color 0.2s; }
-        .nav-link-item:hover { color: #F0EFE8 !important; }
-        .lang-btn { transition: all 0.2s; cursor: pointer; }
-        .lang-btn:hover { color: #F0EFE8 !important; }
-        .mobile-menu { position: fixed; top: 64px; left: 0; right: 0; background: rgba(13,13,11,0.98); backdrop-filter: blur(20px); border-bottom: 1px solid #1C1C19; padding: 20px; z-index: 99; transform: translateY(-100%); opacity: 0; transition: all 0.3s ease; pointer-events: none; }
-        .mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: all; }
-        @media (min-width: 769px) {
-          .mobile-nav-toggle { display: none !important; }
-          .mobile-menu { display: none !important; }
-          .project-grid-item { padding: 36px !important; }
-          .contact-form { padding: 32px !important; }
-          section { padding-left: 48px !important; padding-right: 48px !important; }
-          .education-card { padding: 24px 28px !important; }
-          .skills-card { padding: 28px 32px !important; }
-          .blog-card { padding: 28px !important; }
-          .hero-section { padding: 140px 48px 100px !important; }
-        }
-        @media (max-width: 768px) {
-          .desktop-nav { display: none !important; }
-          .mobile-nav-toggle { display: flex !important; }
-          .hero-stats { flex-direction: column !important; align-items: flex-start !important; gap: 20px !important; }
-          .stats-divider { display: none !important; }
-          .project-grid-item { grid-template-columns: 1fr !important; padding: 24px !important; }
-          .skills-grid { grid-template-columns: 1fr !important; }
-          .experience-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
-          .experience-date { margin-bottom: 8px !important; }
-          .education-grid { grid-template-columns: 1fr !important; }
-          .blog-grid { grid-template-columns: 1fr !important; }
-          .contact-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
-          .footer-content { flex-direction: column !important; gap: 16px !important; text-align: center !important; }
-          .hero-buttons { flex-direction: column !important; width: 100% !important; }
-          .hero-buttons a, .hero-buttons button { width: 100% !important; justify-content: center !important; }
-          .project-buttons { flex-direction: column !important; }
-          .project-buttons a { width: 100% !important; justify-content: center !important; }
-        }
-        @media (max-width: 480px) {
-          .nav-logo { font-size: 18px !important; }
-          .hero-title { font-size: 42px !important; }
-          .hero-subtitle { font-size: 14px !important; }
-          .section-title { font-size: 32px !important; }
-          .project-title { font-size: 24px !important; }
-          .skill-item { font-size: 11px !important; padding: 4px 10px !important; }
-          .footer-links { flex-wrap: wrap !important; justify-content: center !important; }
-        }
-      `}</style>
+  const de = lang === "de";
+  // Shows dates and places in German when DE is selected
+  const local = (s: string) => {
+    const text = s.replace(" — ", " – ");
+    if (!de) return text;
+    return text
+      .replace(/Mar /g, "März ")
+      .replace(/May /g, "Mai ")
+      .replace(/Oct /g, "Okt. ")
+      .replace(/(Jan|Feb|Sep) /g, "$1. ")
+      .replace(/Jul /g, "Juli ")
+      .replace(/Jun /g, "Juni ")
+      .replace("Present", "heute")
+      .replace("Germany", "Deutschland")
+      .replace("India", "Indien");
+  };
 
-      {/* NAV */}
-      <nav
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          padding: "0 20px",
-          height: 64,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: scrolled ? "rgba(13,13,11,0.95)" : "rgba(13,13,11,0.85)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid #1C1C19",
-          transition: "all 0.3s ease",
-        }}
-      >
-        <a
-          href="#"
-          className="nav-logo"
-          style={{
-            fontFamily: "'Syne', sans-serif",
-            fontWeight: 800,
-            fontSize: "clamp(18px, 5vw, 22px)",
-            letterSpacing: "-0.02em",
-            color: "#F0EFE8",
-          }}
-        >
-          Gaurav<span style={{ color: "#E8FF5A" }}>.</span>
-        </a>
-
-        <div
-          className="desktop-nav"
-          style={{ display: "flex", alignItems: "center", gap: 32 }}
-        >
-          {navItems.map(({ label: link, href }) => (
-            <a
-              key={link}
-              href={`#${href}`}
-              className="nav-link-item"
-              style={{
-                fontSize: 13,
-                fontWeight: 500,
-                color: "#9B9A92",
-                fontFamily: "'DM Sans', sans-serif",
-              }}
-            >
-              {link}
-            </a>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* Language toggle */}
-          <div
-            className="desktop-nav"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: "#1C1C19",
-              border: "1px solid #2A2A26",
-              borderRadius: 100,
-              padding: "3px",
-            }}
-          >
-            {(["en", "de"] as const).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className="lang-btn"
-                style={{
-                  background: lang === l ? "#E8FF5A" : "transparent",
-                  color: lang === l ? "#0D0D0B" : "#9B9A92",
-                  border: "none",
-                  borderRadius: 100,
-                  padding: "5px 12px",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  fontFamily: "'DM Mono', monospace",
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={handleDownload}
-            className="desktop-nav"
-            style={{
-              background: "#E8FF5A",
-              color: "#0D0D0B",
-              padding: "8px 20px",
-              borderRadius: 100,
-              fontWeight: 700,
-              fontSize: 13,
-              fontFamily: "'DM Sans', sans-serif",
-              transition: "all 0.2s",
-              cursor: "pointer",
-              border: "none",
-            }}
-          >
-            {t.downloadCV}
-          </button>
-        </div>
-
+  const langToggle = (
+    <div className="lang" role="group" aria-label={de ? "Sprache" : "Language"}>
+      {(["en", "de"] as const).map((l) => (
         <button
-          className="mobile-nav-toggle"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          style={{
-            background: "transparent",
-            border: "1px solid #2A2A26",
-            borderRadius: 8,
-            padding: "8px 12px",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          key={l}
+          type="button"
+          aria-pressed={lang === l}
+          aria-label={l === "en" ? "English" : "Deutsch"}
+          onClick={() => setLang(l)}
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#F0EFE8"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            {mobileMenuOpen ? (
-              <>
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </>
-            ) : (
-              <>
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </>
-            )}
-          </svg>
+          {l.toUpperCase()}
         </button>
-      </nav>
+      ))}
+    </div>
+  );
 
-      <div className={`mobile-menu ${mobileMenuOpen ? "open" : ""}`}>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 16,
-            alignItems: "center",
-          }}
-        >
-          {/* Mobile language toggle */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: "#1C1C19",
-              border: "1px solid #2A2A26",
-              borderRadius: 100,
-              padding: "3px",
-            }}
-          >
-            {(["en", "de"] as const).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                style={{
-                  background: lang === l ? "#E8FF5A" : "transparent",
-                  color: lang === l ? "#0D0D0B" : "#9B9A92",
-                  border: "none",
-                  borderRadius: 100,
-                  padding: "5px 16px",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  fontFamily: "'DM Mono', monospace",
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase" as const,
-                  cursor: "pointer",
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-          {navItems.map(({ label: link, href }) => (
-            <a
-              key={link}
-              href={`#${href}`}
-              onClick={handleNavClick}
-              style={{
-                fontSize: 16,
-                fontWeight: 500,
-                color: "#9B9A92",
-                fontFamily: "'DM Sans', sans-serif",
-                padding: "8px 0",
-                width: "100%",
-                textAlign: "center" as const,
-              }}
-            >
-              {link}
-            </a>
-          ))}
-          <button
-            onClick={() => {
-              handleDownload();
-              handleNavClick();
-            }}
-            style={{
-              background: "#E8FF5A",
-              color: "#0D0D0B",
-              padding: "10px 24px",
-              borderRadius: 100,
-              fontWeight: 700,
-              fontSize: 14,
-              fontFamily: "'DM Sans', sans-serif",
-              cursor: "pointer",
-              border: "none",
-              marginTop: 8,
-              width: "100%",
-            }}
-          >
-            {t.downloadCV}
-          </button>
-        </div>
-      </div>
-
-      {/* HERO */}
-      <section
-        className="hero-section"
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "120px 20px 80px",
-          position: "relative",
-          overflow: "hidden",
-        }}
+  return (
+    <div className={`site ${schibsted.variable}`} lang={lang}>
+      {/* HEADER */}
+      <header
+        className={`header ${scrolled || mobileMenuOpen ? "header-line" : ""}`}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "radial-gradient(ellipse 80% 60% at 15% 50%, rgba(232,255,90,0.04), transparent 60%), radial-gradient(ellipse 60% 80% at 85% 20%, rgba(232,255,90,0.02), transparent 50%)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "linear-gradient(#1C1C19 1px, transparent 1px), linear-gradient(90deg, #1C1C19 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-            opacity: 0.3,
-            maskImage:
-              "radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 70%)",
-            pointerEvents: "none",
-          }}
-        />
-
-        <div
-          style={{
-            maxWidth: 1100,
-            margin: "0 auto",
-            width: "100%",
-            position: "relative",
-          }}
-        >
-          <div
-            className="fade1"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              background: "rgba(34,197,94,0.08)",
-              border: "1px solid rgba(34,197,94,0.2)",
-              color: "#4ADE80",
-              fontSize: "clamp(10px, 3vw, 12px)",
-              fontWeight: 500,
-              padding: "6px 14px",
-              borderRadius: 100,
-              marginBottom: 32,
-              fontFamily: "'DM Mono', monospace",
-            }}
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: "#4ADE80",
-                display: "inline-block",
-                animation: "pulseGreen 2s ease-in-out infinite",
-              }}
-            />
-            {t.available}
-          </div>
-
-          <h1
-            className="fade2 hero-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(42px, 10vw, 88px)",
-              fontWeight: 800,
-              lineHeight: 0.95,
-              letterSpacing: "-0.04em",
-              marginBottom: 32,
-            }}
-          >
-            {t.heroTitle1}
-            <br />
-            <span style={{ color: "#6B6B64" }}>{t.heroTitle2}</span>
-            <br />
-            <span style={{ color: "#E8FF5A" }}>{t.heroTitle3}</span>
-          </h1>
-
-          <p
-            className="fade3 hero-subtitle"
-            style={{
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: "clamp(14px, 4vw, 17px)",
-              color: "#9B9A92",
-              lineHeight: 1.7,
-              maxWidth: 520,
-              marginBottom: 48,
-              fontWeight: 300,
-            }}
-          >
-            {t.heroSubtitle}
-          </p>
-
-          <div
-            className="fade4 hero-buttons"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              flexWrap: "wrap",
-            }}
-          >
-            <a
-              href="#projects"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                background: "#E8FF5A",
-                color: "#0D0D0B",
-                padding: "13px 24px",
-                borderRadius: 100,
-                fontWeight: 700,
-                fontSize: 14,
-                fontFamily: "'DM Sans', sans-serif",
-                transition: "all 0.2s",
-              }}
+        <div className="wrap header-row">
+          <a href="#" className="brand">
+            Gaurav Kumar
+          </a>
+          <nav className="nav" aria-label={de ? "Hauptmenü" : "Main"}>
+            {navItems.map(({ label, href }) => (
+              <a key={href} href={`#${href}`}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="header-actions">
+            {langToggle}
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              onClick={handleDownload}
             >
-              {t.viewWork}
+              {t.downloadCV}
+            </button>
+            <button
+              type="button"
+              className="menu-btn"
+              aria-expanded={mobileMenuOpen}
+              aria-label={de ? "Menü" : "Menu"}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
               <svg
-                width="14"
-                height="14"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 strokeLinecap="round"
+                aria-hidden="true"
               >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
+                <path
+                  d={
+                    mobileMenuOpen
+                      ? "M6 6l12 12M18 6L6 18"
+                      : "M3 6h18M3 12h18M3 18h18"
+                  }
+                />
               </svg>
-            </a>
-            <a
-              href="#contact"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                background: "transparent",
-                color: "#9B9A92",
-                padding: "13px 24px",
-                borderRadius: 100,
-                fontWeight: 500,
-                fontSize: 14,
-                fontFamily: "'DM Sans', sans-serif",
-                border: "1px solid #2A2A26",
-                transition: "all 0.2s",
-              }}
-            >
-              {t.getInTouch}
-            </a>
-            <a
-              href="https://github.com/iamgaurav07"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                color: "#9B9A92",
-                padding: "13px 16px",
-                borderRadius: 100,
-                border: "1px solid #2A2A26",
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
-              </svg>
-            </a>
+            </button>
           </div>
+        </div>
+        {mobileMenuOpen && (
+          <div className="mobile-menu">
+            <nav className="wrap" aria-label={de ? "Hauptmenü" : "Main"}>
+              {navItems.map(({ label, href }) => (
+                <a key={href} href={`#${href}`} onClick={handleNavClick}>
+                  {label}
+                </a>
+              ))}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  handleDownload();
+                  handleNavClick();
+                }}
+              >
+                {t.downloadCV}
+              </button>
+            </nav>
+          </div>
+        )}
+      </header>
 
-          <div
-            className="fade5 hero-stats"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 40,
-              marginTop: 64,
-              paddingTop: 48,
-              borderTop: "1px solid #1C1C19",
-              flexWrap: "wrap",
-            }}
-          >
+      <main>
+        {/* HERO */}
+        <div className="wrap">
+          <section className="hero">
+            <div>
+              <h1>
+                {t.heroTitle1}
+                <br />
+                {t.heroTitle2}
+                <br />
+                {t.heroTitle3}
+              </h1>
+              <p className="hero-sub">{t.heroSubtitle}</p>
+              <p className="available">{t.available}</p>
+              <div className="hero-actions">
+                <a href="#projects" className="btn btn-primary">
+                  {t.viewWork}
+                </a>
+                <a href="#contact" className="btn btn-outline">
+                  {t.getInTouch}
+                </a>
+                <a
+                  href="https://github.com/iamgaurav07"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <GitHubIcon />
+                  GitHub
+                </a>
+              </div>
+            </div>
+            <ArchitectureDiagram lang={lang} />
+          </section>
+
+          <dl className="facts">
             {[
               ["6+", t.yearsExp],
-              [projects.length || 0, t.liveProducts],
+              [projects.length, t.liveProducts],
               ["EU Blue Card", t.workPermit],
-            ].map(([n, l], i) => (
-              <div
-                key={n}
-                style={{ display: "flex", alignItems: "center", gap: 40 }}
-              >
-                {i > 0 && (
-                  <div
-                    className="stats-divider"
-                    style={{ width: 1, height: 40, background: "#2A2A26" }}
-                  />
-                )}
-                <div>
-                  <div
-                    style={{
-                      fontFamily: "'Syne', sans-serif",
-                      fontSize: "clamp(28px, 6vw, 32px)",
-                      fontWeight: 800,
-                      letterSpacing: "-0.04em",
-                      lineHeight: 1,
-                      color: "#F0EFE8",
-                    }}
-                  >
-                    {n}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      marginTop: 4,
-                    }}
-                  >
-                    {l}
-                  </div>
-                </div>
+            ].map(([value, label]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-      </section>
 
-      {/* PROJECTS */}
-      <section
-        id="projects"
-        style={{
-          padding: "80px 20px",
-          background: "#141412",
-          borderTop: "1px solid #1C1C19",
-          borderBottom: "1px solid #1C1C19",
-        }}
-      >
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#E8FF5A",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 16,
-            }}
-          >
-            <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-            {t.selectedWork}
-          </div>
-          <h2
-            className="section-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(32px, 6vw, 52px)",
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              marginBottom: 48,
-            }}
-          >
-            {t.projects}
-          </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            {projects.map((p) => (
-              <div
-                key={p.number}
-                className="project-card project-grid-item"
-                style={{
-                  background: "#0D0D0B",
-                  border: "1px solid #1C1C19",
-                  borderRadius: 12,
-                  padding: "24px",
-                  display: "grid",
-                  gridTemplateColumns: "1fr auto",
-                  gap: 24,
-                  alignItems: "start",
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      letterSpacing: "0.08em",
-                      marginBottom: 14,
-                    }}
-                  >
-                    {p.number}
-                  </div>
-                  <h3
-                    className="project-title"
-                    style={{
-                      fontFamily: "'Syne', sans-serif",
-                      fontSize: "clamp(22px, 5vw, 28px)",
-                      fontWeight: 700,
-                      letterSpacing: "-0.03em",
-                      marginBottom: 10,
-                    }}
-                  >
-                    {p.title}
-                  </h3>
-                  <p
-                    style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: 14,
-                      color: "#9B9A92",
-                      lineHeight: 1.7,
-                      marginBottom: 20,
-                      fontWeight: 300,
-                    }}
-                  >
-                    {p.desc[lang]}
-                  </p>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 6,
-                      marginBottom: 24,
-                    }}
-                  >
-                    {p.tags.map((t) => (
-                      <span
-                        key={t}
-                        style={{
-                          fontFamily: "'DM Mono', monospace",
-                          fontSize: 10,
-                          color: "#5A5A54",
-                          background: "#1C1C19",
-                          border: "1px solid #2A2A26",
-                          padding: "3px 10px",
-                          borderRadius: 100,
-                          letterSpacing: "0.04em",
-                        }}
+        {/* PROJECTS */}
+        <section id="projects" className="section">
+          <div className="wrap">
+            <h2 className="section-title">{t.projects}</h2>
+            <div>
+              {projects.map((p) => (
+                <article key={p.title} className="project">
+                  <div>
+                    <h3>{p.title}</h3>
+                    <div className="project-links">
+                      <a
+                        href={p.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary btn-small"
+                        aria-label={`${p.title}: ${t.liveDemo}`}
                       >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div
-                    className="project-buttons"
-                    style={{ display: "flex", gap: 10, flexWrap: "wrap" }}
-                  >
-                    <a
-                      href={p.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        background: "#E8FF5A",
-                        color: "#0D0D0B",
-                        padding: "8px 16px",
-                        borderRadius: 8,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        fontFamily: "'DM Sans', sans-serif",
-                      }}
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
+                        {t.liveDemo}
+                      </a>
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline btn-small"
+                        aria-label={`${p.title}: GitHub`}
                       >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="2" y1="12" x2="22" y2="12" />
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                      </svg>
-                      {t.liveDemo}
-                    </a>
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        background: "#1C1C19",
-                        color: "#9B9A92",
-                        padding: "8px 16px",
-                        borderRadius: 8,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        fontFamily: "'DM Sans', sans-serif",
-                        border: "1px solid #2A2A26",
-                      }}
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
-                      </svg>
-                      GitHub
-                    </a>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    background: "rgba(34,197,94,0.08)",
-                    border: "1px solid rgba(34,197,94,0.2)",
-                    color: "#4ADE80",
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 10,
-                    padding: "6px 12px",
-                    borderRadius: 100,
-                    whiteSpace: "nowrap" as const,
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 5,
-                      height: 5,
-                      borderRadius: "50%",
-                      background: "#4ADE80",
-                      display: "inline-block",
-                      animation: "pulseGreen 2s ease-in-out infinite",
-                    }}
-                  />
-                  {t.live}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SKILLS */}
-      <section id="skills" style={{ padding: "80px 20px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#E8FF5A",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 16,
-            }}
-          >
-            <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-            {t.whatIWorkWith}
-          </div>
-          <h2
-            className="section-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(32px, 6vw, 52px)",
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              marginBottom: 48,
-            }}
-          >
-            {t.skills}
-          </h2>
-          <div
-            className="skills-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: 2,
-            }}
-          >
-            {skills.map((s) => (
-              <div
-                key={s.label.en}
-                className="skills-card"
-                style={{
-                  background: "#141412",
-                  border: "1px solid #1C1C19",
-                  borderRadius: 12,
-                  padding: "24px",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 10,
-                    color: "#E8FF5A",
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                    marginBottom: 16,
-                  }}
-                >
-                  {s.label[lang]}
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {s.items.map((item) => (
-                    <span
-                      key={item}
-                      className="skill-item"
-                      style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: "clamp(11px, 3vw, 13px)",
-                        color: "#9B9A92",
-                        background: "#1C1C19",
-                        border: "1px solid #2A2A26",
-                        padding: "5px 12px",
-                        borderRadius: 6,
-                      }}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* EXPERIENCE */}
-      <section
-        id="experience"
-        style={{
-          padding: "80px 20px",
-          background: "#141412",
-          borderTop: "1px solid #1C1C19",
-          borderBottom: "1px solid #1C1C19",
-        }}
-      >
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#E8FF5A",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 16,
-            }}
-          >
-            <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-            {t.whereWorked}
-          </div>
-          <h2
-            className="section-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(32px, 6vw, 52px)",
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              marginBottom: 48,
-            }}
-          >
-            {t.experience}
-          </h2>
-
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {experience.map((e, i) => (
-              <div
-                key={`${e.company}-${e.date}`}
-                className="experience-grid"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "180px 1fr",
-                  gap: 40,
-                  padding: "32px 0",
-                  borderBottom:
-                    i < experience.length - 1 ? "1px solid #1C1C19" : "none",
-                  alignItems: "start",
-                }}
-              >
-                <div className="experience-date">
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      letterSpacing: "0.04em",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {e.date}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      marginTop: 4,
-                    }}
-                  >
-                    {e.location}
-                  </div>
-                </div>
-                <div>
-                  <div
-                    style={{
-                      fontFamily: "'Syne', sans-serif",
-                      fontSize: "clamp(18px, 4vw, 20px)",
-                      fontWeight: 700,
-                      letterSpacing: "-0.02em",
-                      marginBottom: 4,
-                    }}
-                  >
-                    {e.company}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 12,
-                      color: "#E8FF5A",
-                      marginBottom: 14,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {e.role[lang]}
-                  </div>
-                  <ul
-                    style={{
-                      listStyle: "none",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 6,
-                    }}
-                  >
-                    {e.bullets[lang].map((b) => (
-                      <li
-                        key={b}
-                        style={{
-                          fontFamily: "'DM Sans', sans-serif",
-                          fontSize: "clamp(12px, 3.5vw, 13px)",
-                          color: "#9B9A92",
-                          paddingLeft: 16,
-                          position: "relative",
-                          lineHeight: 1.6,
-                          fontWeight: 300,
-                        }}
-                      >
-                        <span
-                          style={{
-                            position: "absolute",
-                            left: 0,
-                            color: "#5A5A54",
-                            fontSize: 11,
-                          }}
-                        >
-                          —
-                        </span>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Education */}
-          <div
-            style={{
-              marginTop: 64,
-              paddingTop: 48,
-              borderTop: "1px solid #1C1C19",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: "'DM Mono', monospace",
-                fontSize: 11,
-                color: "#E8FF5A",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                marginBottom: 24,
-              }}
-            >
-              {t.education}
-            </div>
-            <div
-              className="education-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-                gap: 2,
-              }}
-            >
-              {education.map((edu) => (
-                <div
-                  key={edu.degree.en}
-                  className="education-card"
-                  style={{
-                    background: "#0D0D0B",
-                    border: "1px solid #1C1C19",
-                    borderRadius: 12,
-                    padding: "24px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: "'Syne', sans-serif",
-                      fontSize: "clamp(14px, 4vw, 16px)",
-                      fontWeight: 700,
-                      letterSpacing: "-0.02em",
-                      marginBottom: 6,
-                    }}
-                  >
-                    {edu.degree[lang]}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "clamp(12px, 3.5vw, 13px)",
-                      color: "#9B9A92",
-                      marginBottom: 8,
-                    }}
-                  >
-                    {edu.school}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                    }}
-                  >
-                    {edu.date} · {edu.location}
-                  </div>
-                  {edu.note && (
-                    <div
-                      style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: "clamp(12px, 3.5vw, 13px)",
-                        color: "#9B9A92",
-                        marginTop: 10,
-                        lineHeight: 1.5,
-                        fontWeight: 300,
-                      }}
-                    >
-                      {edu.note[lang]}
+                        <GitHubIcon />
+                        GitHub
+                      </a>
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BLOG (hidden until posts exist, see SHOW_BLOG) */}
-      {SHOW_BLOG && (
-        <section id="blog" style={{ padding: "80px 20px" }}>
-          <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                fontFamily: "'DM Mono', monospace",
-                fontSize: 11,
-                color: "#E8FF5A",
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                marginBottom: 16,
-              }}
-            >
-              <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-              {t.writing}
-            </div>
-            <h2
-              className="section-title"
-              style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(32px, 6vw, 52px)",
-                fontWeight: 800,
-                letterSpacing: "-0.04em",
-                marginBottom: 48,
-              }}
-            >
-              {t.blog}
-            </h2>
-            <div
-              className="blog-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-                gap: 2,
-              }}
-            >
-              {blogs.map((b) => (
-                <div
-                  key={b.title.en}
-                  className="blog-card"
-                  style={{
-                    background: "#141412",
-                    border: "1px solid #1C1C19",
-                    borderRadius: 12,
-                    padding: "24px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 10,
-                      color: "#E8FF5A",
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase" as const,
-                    }}
-                  >
-                    {b.tag[lang]}
                   </div>
-                  <div
-                    style={{
-                      fontFamily: "'Syne', sans-serif",
-                      fontSize: "clamp(16px, 4vw, 18px)",
-                      fontWeight: 700,
-                      color: "#F0EFE8",
-                      lineHeight: 1.3,
-                      letterSpacing: "-0.02em",
-                    }}
-                  >
-                    {b.title[lang]}
+                  <div>
+                    <p>{p.desc[lang]}</p>
+                    <ul className="tags">
+                      {p.tags.map((tag) => (
+                        <li key={tag}>{tag}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "clamp(12px, 3.5vw, 13px)",
-                      color: "#9B9A92",
-                      lineHeight: 1.6,
-                      fontWeight: 300,
-                      flex: 1,
-                    }}
-                  >
-                    {b.excerpt[lang]}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
-                  >
-                    <span
-                      style={{
-                        background: "#1C1C19",
-                        border: "1px solid #2A2A26",
-                        padding: "2px 8px",
-                        borderRadius: 4,
-                      }}
-                    >
-                      {t.comingSoon}
-                    </span>
-                  </div>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
-      )}
 
-      {/* CONTACT */}
-      <section
-        id="contact"
-        style={{
-          padding: "80px 20px",
-          background: "#141412",
-          borderTop: "1px solid #1C1C19",
-        }}
-      >
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#E8FF5A",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 16,
-            }}
-          >
-            <div style={{ width: 20, height: 1, background: "#E8FF5A" }} />
-            {t.letsWork}
+        {/* SKILLS */}
+        <section id="skills" className="section section-tint">
+          <div className="wrap">
+            <h2 className="section-title">{t.skills}</h2>
+            <dl>
+              {skills.map((s) => (
+                <div key={s.label.en} className="skill">
+                  <dt>{s.label[lang]}</dt>
+                  <dd>
+                    {s.items.map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h2
-            className="section-title"
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontSize: "clamp(32px, 6vw, 52px)",
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              marginBottom: 48,
-            }}
-          >
-            {t.contact}
-          </h2>
-          <div
-            className="contact-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: 48,
-              alignItems: "start",
-            }}
-          >
+        </section>
+
+        {/* EXPERIENCE */}
+        <section id="experience" className="section">
+          <div className="wrap">
+            <h2 className="section-title">{t.experience}</h2>
+            {/* wrapper keeps :last-child working */}
             <div>
-              <p
-                style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: "clamp(14px, 4vw, 16px)",
-                  color: "#9B9A92",
-                  lineHeight: 1.7,
-                  marginBottom: 36,
-                  fontWeight: 300,
-                }}
-              >
-                {t.contactDesc}
-              </p>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 10 }}
-              >
-                {[
-                  {
-                    icon: "✉",
-                    label: "iamgaurav1993@gmail.com",
-                    href: "mailto:iamgaurav1993@gmail.com",
-                  },
-                  {
-                    icon: "in",
-                    label: "linkedin.com/in/iamgaurav1993",
-                    href: "https://linkedin.com/in/iamgaurav1993",
-                  },
-                  {
-                    icon: "gh",
-                    label: "github.com/iamgaurav07",
-                    href: "https://github.com/iamgaurav07",
-                  },
-                  { icon: "📍", label: "Meiningen, Germany", href: "#" },
-                ].map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      link.href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    className="contact-link"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      fontSize: 14,
-                      color: "#9B9A92",
-                      padding: "12px 16px",
-                      border: "1px solid #1C1C19",
-                      borderRadius: 10,
-                      background: "#0D0D0B",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        background: "#1C1C19",
-                        border: "1px solid #2A2A26",
-                        borderRadius: 8,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 11,
-                        fontFamily: "'DM Mono', monospace",
-                        color: "#5A5A54",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {link.icon}
-                    </div>
-                    <span
-                      style={{
-                        fontFamily: "'DM Mono', monospace",
-                        fontSize: "clamp(10px, 3vw, 12px)",
-                      }}
-                    >
-                      {link.label}
-                    </span>
-                  </a>
+              {experience.map((e) => (
+                <article
+                  key={`${e.company}-${e.date}`}
+                  className={`job ${e.date.includes("Present") ? "job-current" : ""}`}
+                >
+                  <div className="job-when">
+                    {local(e.date)}
+                    <span>{local(e.location)}</span>
+                  </div>
+                  <div className="job-what">
+                    <h3>{e.company}</h3>
+                    <p className="job-role">{e.role[lang]}</p>
+                    <ul>
+                      {e.bullets[lang].map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <h3 className="sub-title">{t.education}</h3>
+            <div className="edu-grid">
+              {education.map((edu) => (
+                <article key={edu.degree.en} className="edu">
+                  <h4>{edu.degree[lang]}</h4>
+                  <p>{edu.school}</p>
+                  <p className="quiet">
+                    {local(edu.date)}
+                    <br />
+                    {local(edu.location)}
+                  </p>
+                  {edu.note && <p className="quiet">{edu.note[lang]}</p>}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* BLOG (hidden until posts exist, see SHOW_BLOG) */}
+        {SHOW_BLOG && (
+          <section id="blog" className="section">
+            <div className="wrap">
+              <h2 className="section-title">{t.blog}</h2>
+              <div className="blog-grid">
+                {blogs.map((b) => (
+                  <article key={b.title.en} className="blog">
+                    <h3>{b.title[lang]}</h3>
+                    <p>{b.excerpt[lang]}</p>
+                    <p className="quiet">{t.comingSoon}</p>
+                  </article>
                 ))}
               </div>
             </div>
+          </section>
+        )}
 
-            <div
-              className="contact-form"
-              style={{
-                background: "#0D0D0B",
-                border: "1px solid #1C1C19",
-                borderRadius: 14,
-                padding: "24px",
-              }}
-            >
-              <form
-                onSubmit={handleSubmit}
-                style={{ display: "flex", flexDirection: "column", gap: 20 }}
-              >
-                {[
-                  {
-                    key: "name",
-                    label: t.name,
-                    type: "text",
-                    placeholder: "Gaurav Kumar",
-                  },
-                  {
-                    key: "email",
-                    label: t.email,
-                    type: "email",
-                    placeholder: "you@company.com",
-                  },
-                ].map((field) => (
-                  <div key={field.key}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontFamily: "'DM Mono', monospace",
-                        fontSize: 11,
-                        color: "#5A5A54",
-                        marginBottom: 8,
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase" as const,
-                      }}
-                    >
-                      {field.label}
-                    </label>
-                    <input
-                      type={field.type}
-                      placeholder={field.placeholder}
-                      required
-                      value={formData[field.key as keyof typeof formData]}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          [field.key]: e.target.value,
-                        }))
-                      }
-                      style={{
-                        width: "100%",
-                        background: "#141412",
-                        border: "1px solid #2A2A26",
-                        borderRadius: 8,
-                        padding: "11px 14px",
-                        color: "#F0EFE8",
-                        fontSize: 14,
-                        outline: "none",
-                        fontFamily: "'DM Sans', sans-serif",
-                        transition: "border-color 0.2s",
-                      }}
-                    />
-                  </div>
-                ))}
+        {/* CONTACT */}
+        <section id="contact" className="section section-tint">
+          <div className="wrap contact-grid">
+            <div>
+              <h2 className="section-title">{t.letsWork}</h2>
+              <p className="contact-text">{t.contactDesc}</p>
+              <dl className="contact-list">
                 <div>
-                  <label
-                    style={{
-                      display: "block",
-                      fontFamily: "'DM Mono', monospace",
-                      fontSize: 11,
-                      color: "#5A5A54",
-                      marginBottom: 8,
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase" as const,
-                    }}
-                  >
-                    {t.message}
-                  </label>
-                  <textarea
-                    placeholder={t.messagePlaceholder}
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        message: e.target.value,
-                      }))
-                    }
-                    style={{
-                      width: "100%",
-                      background: "#141412",
-                      border: "1px solid #2A2A26",
-                      borderRadius: 8,
-                      padding: "11px 14px",
-                      color: "#F0EFE8",
-                      fontSize: 14,
-                      outline: "none",
-                      fontFamily: "'DM Sans', sans-serif",
-                      resize: "vertical",
-                      transition: "border-color 0.2s",
-                    }}
-                  />
+                  <dt>{t.email}</dt>
+                  <dd>
+                    <a href="mailto:iamgaurav1993@gmail.com">
+                      iamgaurav1993@gmail.com
+                    </a>
+                  </dd>
                 </div>
-                {/* Honeypot: invisible to humans */}
-                <input
-                  type="text"
-                  name="hp_field"
-                  value={hp}
-                  onChange={(e) => setHp(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    width: 0,
-                    height: 0,
-                    opacity: 0,
-                    overflow: "hidden",
-                    pointerEvents: "none",
-                  }}
-                />
-
-                <Turnstile
-                  ref={turnstileRef}
-                  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-                  onSuccess={setToken}
-                  onExpire={() => setToken("")}
-                  options={{ theme: "dark" }}
-                />
-
-                {error && (
-                  <div
-                    style={{
-                      color: "#F87171",
-                      fontSize: 12,
-                      fontFamily: "'DM Sans', sans-serif",
-                    }}
-                  >
-                    {lang === "en"
-                      ? "Could not send. Please try again."
-                      : "Senden fehlgeschlagen. Bitte erneut versuchen."}
-                  </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  style={{
-                    background: sent ? "rgba(34,197,94,0.15)" : "#E8FF5A",
-                    color: sent ? "#4ADE80" : "#0D0D0B",
-                    border: sent ? "1px solid rgba(34,197,94,0.3)" : "none",
-                    borderRadius: 100,
-                    padding: "13px",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    cursor: sending ? "wait" : "pointer",
-                    fontFamily: "'DM Sans', sans-serif",
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                  }}
-                >
-                  {sending ? (
-                    <>
-                      <div
-                        style={{
-                          width: 14,
-                          height: 14,
-                          border: "2px solid rgba(13,13,11,0.2)",
-                          borderTop: "2px solid #0D0D0B",
-                          borderRadius: "50%",
-                          animation: "spin 0.8s linear infinite",
-                        }}
-                      />
-                      {t.sending}
-                    </>
-                  ) : sent ? (
-                    <>
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                      {t.sent}
-                    </>
-                  ) : (
-                    t.send
-                  )}
-                </button>
-              </form>
+                <div>
+                  <dt>LinkedIn</dt>
+                  <dd>
+                    <a
+                      href="https://linkedin.com/in/iamgaurav1993"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      linkedin.com/in/iamgaurav1993
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>GitHub</dt>
+                  <dd>
+                    <a
+                      href="https://github.com/iamgaurav07"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      github.com/iamgaurav07
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{de ? "Standort" : "Location"}</dt>
+                  <dd>{local("Meiningen, Germany")}</dd>
+                </div>
+              </dl>
             </div>
+
+            <form className="form" onSubmit={handleSubmit}>
+              <div>
+                <label htmlFor="name">{t.name}</label>
+                <input
+                  id="name"
+                  className="field"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, name: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="email">{t.email}</label>
+                <input
+                  id="email"
+                  className="field"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                  required
+                  value={formData.email}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="message">{t.message}</label>
+                <textarea
+                  id="message"
+                  className="field"
+                  placeholder={t.messagePlaceholder}
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      message: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+
+              {/* Honeypot: invisible to humans */}
+              <input
+                type="text"
+                name="hp_field"
+                value={hp}
+                onChange={(e) => setHp(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="honeypot"
+              />
+
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                onSuccess={setToken}
+                onExpire={() => setToken("")}
+                options={{ theme: "light" }}
+              />
+
+              {error && (
+                <p className="form-error" role="alert">
+                  {de
+                    ? "Senden fehlgeschlagen. Bitte erneut versuchen."
+                    : "Could not send. Please try again."}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={sending}
+              >
+                <span aria-live="polite">
+                  {sending ? t.sending : sent ? t.sent : t.send}
+                </span>
+              </button>
+            </form>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       {/* FOOTER */}
-      <footer style={{ padding: "28px 20px", borderTop: "1px solid #1C1C19" }}>
-        <div
-          className="footer-content"
-          style={{
-            maxWidth: 1100,
-            margin: "0 auto",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 16,
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "'Syne', sans-serif",
-              fontWeight: 800,
-              fontSize: "clamp(16px, 4vw, 20px)",
-              letterSpacing: "-0.02em",
-            }}
+      <footer className="wrap footer-row">
+        <p>© 2026 Gaurav Kumar, {local("Meiningen, Germany")}</p>
+        <nav aria-label={de ? "Profile" : "Profiles"}>
+          <a
+            href="https://github.com/iamgaurav07"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Gaurav<span style={{ color: "#E8FF5A" }}>.</span>
-          </div>
-          <div
-            style={{
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 11,
-              color: "#5A5A54",
-            }}
+            GitHub
+          </a>
+          <a
+            href="https://linkedin.com/in/iamgaurav1993"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            © 2026 Gaurav Kumar · Meiningen, Germany
-          </div>
-          <div
-            className="footer-links"
-            style={{ display: "flex", gap: 16, flexWrap: "wrap" }}
-          >
-            {[
-              ["GitHub", "https://github.com/iamgaurav07"],
-              ["LinkedIn", "https://linkedin.com/in/iamgaurav1993"],
-              ["Email", "mailto:iamgaurav1993@gmail.com"],
-            ].map(([label, href]) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  fontFamily: "'DM Mono', monospace",
-                  fontSize: 11,
-                  color: "#5A5A54",
-                  transition: "color 0.2s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#9B9A92")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#5A5A54")}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        </div>
+            LinkedIn
+          </a>
+          <a href="mailto:iamgaurav1993@gmail.com">{t.email}</a>
+        </nav>
       </footer>
     </div>
   );
